@@ -1,1 +1,3 @@
-Welcome to the entt wiki!
+Welcome to the `EnTT` wiki. This is the place where you can find all the information about the library.  
+If you want to support this project, take a look at the donation button at the end of the page or
+just click [here](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=W2HF9FESD5LJY&lc=IT&item_name=Michele%20Caini&currency_code=EUR&bn=PP%2dDonationsBF%3abtn_donateCC_LG%2egif%3aNonHosted).
