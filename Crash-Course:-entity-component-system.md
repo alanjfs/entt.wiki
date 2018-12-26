@@ -35,6 +35,7 @@
   * [Types: const, non-const and all in between](#types-const-non-const-and-all-in-between)
   * [Give me everything](#give-me-everything)
 * [Iterations: what is allowed and what is not](#iterations-what-is-allowed-and-what-is-not)
+* [Empty type optimization](#empty-type-optimization)
 * [Multithreading](#multithreading)
   * [Views and Iterators](#views-and-iterators)
 <!--
@@ -839,6 +840,8 @@ All of them have pros and cons to take in consideration. In particular:
     they don't have any type of initialization.
   * They are the best tool for iterating multiple components when most entities
     have them all.
+  * They are also the only type of views that supports filters without incurring
+    in a loss of performance during iterations.
 
   Cons:
 
@@ -895,8 +898,9 @@ To sum up and as a rule of thumb:
 * Use a persistent view when you want to iterate multiple components and each
   component is assigned to a great number of entities but the intersection
   between the sets of entities is small.
-* Use a persistent view in all the cases where a standard view wouldn't fit well
-  otherwise.
+* Use a persistent view when you want to set more complex filters that would
+  translate otherwise in a bunch of `if`s within a loop.
+* Use a persistent view in all the cases where a standard view doesn't fit well.
 * Finally, in case you don't know at compile-time what are the components to
   use, choose a runtime view and set them during execution.
 
@@ -1019,16 +1023,29 @@ mind that it works only with the components of the view itself.
 ## Persistent View
 
 A persistent view returns all the entities and only the entities that have at
-least the given components. Moreover, it's guaranteed that the entity list is
-tightly packed in memory for fast iterations.<br/>
+least the given components and respect the given filters. Moreover, it's
+guaranteed that the entity list is tightly packed in memory for fast
+iterations.<br/>
 In general, persistent views don't stay true to the order of any set of
 components unless users explicitly sort them.
 
-Persistent views can be used only to iterate multiple components at once:
+Persistent views are used mainly to iterate multiple components at once:
 
 ```cpp
 auto view = registry.persistent_view<position, velocity>();
 ```
+
+Filtering entities by components is also supported:
+
+```cpp
+auto view = registry.persistent_view<position, velocity>(entt::exclude<renderable>);
+```
+
+In this case, the view will return all the entities that have both components
+`position` and `velocity` but don't have component `renderable`.<br/>
+Exclusive filters (ie the entities that have either `position` or `velocity`)
+aren't directly supported for performance reasons. Similarly, a filter cannot be
+applied to a persistent view with an empty template parameters list.
 
 There is no need to store views around for they are extremely cheap to
 construct, even though they can be copied without problems and reused freely. In
@@ -1180,7 +1197,7 @@ views.
 # Types: const, non-const and all in between
 
 The `registry` class offers two overloads for most of the member functions used
-to construct views: a const one and a non-const one. The former accepts both
+to construct views: a const version and a non-const one. The former accepts both
 const and non-const types as template parameters, the latter accepts only const
 types instead.<br/>
 It means that views can be constructed also from a const registry and they
@@ -1297,6 +1314,33 @@ To work around it, possible approaches are:
 
 A notable side effect of this feature is that the number of required allocations
 is further reduced in most of the cases.
+
+# Empty type optimization
+
+An empty type `T` is such that `std::is_empty_v<T>` returns true. They are also
+the same types for which _empty base optimization_ (EBO) is possibile.<br/>
+`EnTT` handles these types in a special way, optimizing both in terms of
+performance and memory usage. However, this also has drawbacks that are worth
+mentioning.
+
+When an empty type is detected, a pool is created in such a way that one and
+only one instance of the given type is created. All the entities will refer to
+it. Since the type is, in fact, empty, this is safe and there is no risk that a
+modification of its data members will affect other instances.<br/>
+Iterations are faster because only the entities to which the type is assigned
+are considered. Similarly, less memory is used, since there exists always only
+one instance of the component itself, no matter how many entities it is
+assigned.
+
+The drawback is that the `raw` member function will no longer be able to return
+a valid pointer to the list of components in the pool. This is because there is
+no list of components at all. Therefore, `raw` will always return `nullptr` for
+this type of components.<br/>
+Nonetheless, the iterators returned by the `begin` and `end` member functions
+are still valid and can be used safely. Similarly, raw views can still be built
+for this type of components if required.<br/>
+More in general, all the features offered by the library aren't affected, but
+for the raw member function that is no longer available instead.
 
 # Multithreading
 
