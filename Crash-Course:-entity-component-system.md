@@ -26,6 +26,7 @@
     * [Dependency function](#dependency-function)
     * [Tags](#tags)
   * [Null entity](#null-entity)
+  * [Context variables](#context-variables)
 * [Views and Groups](#views-and-groups)
   * [Views](#views)
   * [Runtime views](#runtime-views)
@@ -98,8 +99,8 @@ many others besides me.
 directly access all the instances of a given component type `T`.<br/>
 This was a guideline and a design decision that influenced many choices, for
 better and for worse. I cannot say whether it will be useful or not to the
-reader, but it's worth to mention it, because it's of the corner stones of this
-library.
+reader, but it's worth to mention it, because it's one of the corner stones of
+this library.
 
 Many of the tools described below, from the registry to the views and up to the
 groups give the possibility to get this information and have been designed
@@ -824,6 +825,29 @@ Similarly, the null entity can be compared to any other identifier:
 const auto entity = registry.create();
 const bool null = (entity == entt::null);
 ```
+
+## Context variables
+
+It is often convenient to assign context variables to a registry, so as to make
+it the only source of truth of an application.<br/>
+This is possible through two member functions named `set` and `ctx`. The former
+is used to create a context variable from a given type, the latter to get the
+newly created instance later on:
+
+```cpp
+// creates a new context variable initialized with the given values
+registry.set<my_type>(42, 'c');
+
+if(auto *var = registry.ctx<my_type>(); var) {
+    // uses the context variable associated with a registry, if any
+}
+```
+
+The type of a context variable must be such that it's default constructible and
+can be moved. The `set` member function either creates a new instance of the
+context variable or overwrites an already existing one if any. The `ctx` member
+function returns a pointer to the context variable if it exists, otherwise it
+returns a null pointer. This fits well with the `if` statement with initializer.
 
 # Views and Groups
 
