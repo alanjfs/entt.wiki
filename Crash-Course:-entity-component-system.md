@@ -10,6 +10,7 @@
   * [A bitset-free entity-component system](#a-bitset-free-entity-component-system)
   * [Pay per use](#pay-per-use)
   * [All or nothing](#all-or-nothing)
+  * [Stateless systems](#stateless-systems)
 * [Vademecum](#vademecum)
 * [The Registry, the Entity and the Component](#the-registry-the-entity-and-the-component)
   * [Observe changes](#observe-changes)
@@ -109,6 +110,18 @@ development.<br/>
 The rest is experimentation and the desire to invent something new, hoping to
 have succeeded.
 
+## Stateless systems
+
+`EnTT` is designed so that it can work with _stateless systems_. In other words,
+all systems can be free functions and there is no need to define them as classes
+(although nothing prevents users from doing so).<br/>
+This is possible because the main class with which the users will work provides
+all what is needed to act as the sole _source of truth_ of an application.
+
+To be honest, this point became part of the design principles at a later date,
+but has also become one of the cornerstones of the library to date, as stateless
+systems are widely used and appreciated in general.
+
 # Vademecum
 
 The registry to store, the views and the groups to iterate. That's all.
@@ -128,9 +141,9 @@ and move assignable. They are list initialized by using the parameters provided
 to construct the component itself. No need to register components or their types
 neither with the registry nor with the entity-component system at all.<br/>
 Systems (the _S_ of an _ECS_) are just plain functions, functors, lambdas or
-whatever users want. They can accept an `entt::registry`, a view or a group of
-any type and use them the way they prefer. No need to register systems or their
-types neither with the registry nor with the entity-component system at all.
+whatever users want. They can accept a registry, a view or a group of any type
+and use them the way they prefer. No need to register systems or their types
+neither with the registry nor with the entity-component system at all.
 
 The following sections will explain in short how to use the entity-component
 system, the core part of the whole library.<br/>
@@ -311,52 +324,67 @@ the component owned by an entity if any, a null pointer otherwise.
 
 ## Observe changes
 
-Because of how the registry works internally, it stores a couple of signal
+Because of how the registry works internally, it stores a bunch of signal
 handlers for each pool in order to notify some of its data structures on the
-construction and destruction of components. Moreover, it offers also a signal
-handler to listen for changes on components.<br/>
+construction and destruction of components or when an instance of a component is
+explicitly replaced by the user.<br/>
 These signal handlers are also exposed and made available to users. These are
 the basic bricks to build fancy things like dependencies and reactive systems.
 
 To get a sink to be used to connect and disconnect listeners so as to be
-notified on the creation of a component, use the `on_assign` member function:
+notified on the creation of a component, use the `on_construct` member function:
 
 ```cpp
 // connects a free function
-registry.on_assign<position>().connect<&my_free_function>();
+registry.on_construct<position>().connect<&my_free_function>();
 
 // connects a member function
-registry.on_assign<position>().connect<&my_class::member>(&instance);
+registry.on_construct<position>().connect<&my_class::member>(&instance);
 
 // disconnects a free function
-registry.on_assign<position>().disconnect<&my_free_function>();
+registry.on_construct<position>().disconnect<&my_free_function>();
 
 // disconnects a member function
-registry.on_assign<position>().disconnect<&my_class::member>(&instance);
+registry.on_construct<position>().disconnect<&my_class::member>(&instance);
 ```
 
-The `on_replace` member function returns instead a sink object to which to
-connect listeners that are triggered when components are explicitly replaced.
-To be notified when components are destroyed, use the `on_remove` member
-function instead.
+To be notified when components are destroyed, use the `on_destroy` member
+function instead. Finally, the `on_replace` member function will return a sink
+to which to connect listeners to observe changes on components.
 
-The function type of a listener is the same in all cases and should be
-equivalent to:
+The function type of a listener for the construction signal should be equivalent
+to the following:
 
 ```cpp
-// when the default entity and the default registry are used
-void(registry &, entt::entity);
-
-// when a different specialization of the registry is used
-void(basic_registry<Entity> &, Entity);
+void(entt::registry &, entt::entity, Component &);
 ```
 
-In other terms, a listener is provided with the registry that triggered the
-notification and the entity affected by the change. Note also that:
+Where `Component` is intuitively the type of component of interest. In other
+words, a listener is provided with the registry that triggered the notification
+and the entity affected by the change, in addition to the newly created
+instance.<br/>
+The sink returned by the `on_replace` member function accepts listeners the
+signature of which is the same of that of the construction signal. The one of
+the destruction signal is also similar, except for the `Component` parameter:
 
-* Listeners are invoked **after** components have been assigned to entities.
-* Listeners are invoked **after** components have been replaced for entities.
-* Listeners are invoked **before** components have been removed from entities.
+```cpp
+void(entt::registry &, entt::entity);
+```
+
+This is mainly due to performance reasons. While the component is made available
+after the construction, it is not when destroyed. Because of that, there are no
+reasons to get it from the underlying storage unless the user requires so. In
+this case, the registry is made available for the purpose.
+
+Note also that:
+
+* Listeners for the construction signal are invoked **after** components have
+  been assigned to entities.
+* Listeners designed to observe changes are invoked **before** components have
+  been replaced and therefore before newly created instances have been assigned
+  to entities.
+* Listeners for the destruction signal are invoked **before** components have
+  been removed from entities.
 * The order of invocation of the listeners isn't guaranteed in any case.
 
 There are also some limitations on what a listener can and cannot do. In
@@ -364,8 +392,6 @@ particular:
 
 * Connecting and disconnecting other functions from within the body of a
   listener should be avoided. It can lead to undefined behavior in some cases.
-* Replacing components from within the body of a listener that observes changes
-  on entities should be avoided. Intuitively, it could trigger an infinite loop.
 * Assigning and removing components from within the body of a listener that
   observes the destruction of instances of a given type should be avoided. It
   can lead to undefined behavior in some cases. This type of listeners is
@@ -437,7 +463,7 @@ It goes without saying that sorting entities and components is possible with
 `EnTT`.<br/>
 In fact, there are two functions that respond to slightly different needs:
 
-* Components can be sorted directly:
+* Components can be sorted either directly:
 
   ```cpp
   registry.sort<renderable>([](const auto &lhs, const auto &rhs) {
@@ -446,11 +472,19 @@ In fact, there are two functions that respond to slightly different needs:
   });
   ```
 
+  Or by accessing their entities:
+
+  ```cpp
+  registry.sort<renderable>([&registry](const entt::entity lhs, const entt::entity rhs) {
+      return registry.entity(lhs) < registry.entity(rhs);
+  });
+  ```
+
   There exists also the possibility to use a custom sort function object, as
   long as it adheres to the requirements described in the inline
   documentation.<br/>
   This is possible mainly because users can get much more with a custom sort
-  function object if the pattern of usage is known. As an example, in case of an
+  function object if the usage pattern is known. As an example, in case of an
   almost sorted pool, quick sort could be much, much slower than insertion sort.
 
 * Components can be sorted according to the order imposed by another component:
@@ -600,7 +634,7 @@ temporary object.
 Example of use:
 
 ```cpp
-entt::continuous_loader<entity_type> loader{registry};
+entt::continuous_loader<entt::entity> loader{registry};
 input_archive input;
 
 loader.entities(input)
@@ -624,7 +658,7 @@ one.
 The `component` member function restores all and only the components specified
 and assigns them to the right entities.<br/>
 In case the component contains entities itself (either as data members of type
-`entity_type` or as containers of entities), the loader can update them
+`entt::entity` or as containers of entities), the loader can update them
 automatically. To do that, it's enough to specify the data members to update as
 shown in the example.
 
@@ -648,18 +682,18 @@ In particular:
   function call operator with the following signature to store entities:
 
   ```cpp
-  void operator()(Entity);
+  void operator()(entt::entity);
   ```
 
-  Where `Entity` is the type of the entities used by the registry. Note that all
-  the member functions of the snapshot class make also an initial call to this
-  endpoint to save the _size_ of the set they are going to store.<br/>
+  Where `entt::entity` is the type of the entities used by the registry. Note
+  that all the member functions of the snapshot class make also an initial call
+  to this endpoint to save the _size_ of the set they are going to store.<br/>
   In addition, an archive must accept a pair of entity and component for each
   type to be serialized. Therefore, given a type `T`, the archive must contain a
   function call operator with the following signature:
 
   ```cpp
-  void operator()(Entity, const T &);
+  void operator()(entt::entity, const T &);
   ```
 
   The output archive can freely decide how to serialize the data. The register
@@ -669,11 +703,11 @@ In particular:
   function call operator with the following signature to load entities:
 
   ```cpp
-  void operator()(Entity &);
+  void operator()(entt::entity &);
   ```
 
-  Where `Entity` is the type of the entities used by the registry. Each time the
-  function is invoked, the archive must read the next element from the
+  Where `entt::entity` is the type of the entities used by the registry. Each
+  time the function is invoked, the archive must read the next element from the
   underlying storage and copy it in the given variable. Note that all the member
   functions of a loader class make also an initial call to this endpoint to read
   the _size_ of the set they are going to load.<br/>
@@ -682,7 +716,7 @@ In particular:
   function call operator with the following signature:
 
   ```cpp
-  void operator()(Entity &, T &);
+  void operator()(entt::entity &, T &);
   ```
 
   Every time such an operator is invoked, the archive must read the next
@@ -784,7 +818,7 @@ The following adds components `a_type` and `another_type` whenever `my_type` is
 assigned to an entity:
 
 ```cpp
-entt::connnect<a_type, another_type>(registry.on_assign<my_type>());
+entt::connnect<a_type, another_type>(registry.on_construct<my_type>());
 ```
 
 A component is assigned to an entity and thus default initialized only in case
@@ -793,7 +827,7 @@ be overriden.<br/>
 A dependency can easily be broken by means of the following function template:
 
 ```cpp
-entt::disconnect<a_type, another_type>(registry.on_assign<my_type>());
+entt::disconnect<a_type, another_type>(registry.on_construct<my_type>());
 ```
 
 ### Tags
@@ -828,7 +862,7 @@ other than defining the null entity itself. However, there exist implicit
 conversions from the null entity to identifiers of any allowed type:
 
 ```cpp
-typename entt::registry::entity_type null = entt::null;
+entt::entity null = entt::null;
 ```
 
 Similarly, the null entity can be compared to any other identifier:
@@ -1149,8 +1183,11 @@ auto group = registry.group<position, velocity>(entt::exclude<renderable>);
 
 Once created, the group gets the ownership of all the components specified in
 the template parameter list and arranges their pools so as to iterate all of
-them as fast as possible.<br/>
+them as fast as possible.
+
 Sorting owned components is no longer allowed once the group has been created.
+However, full-owning groups can be sorted by means of the `sort` member
+function, if required.
 
 ### Partial-owning groups
 
@@ -1175,8 +1212,11 @@ auto group = registry.group<position>(entt::get<velocity>, entt::exclude<rendera
 Once created, the group gets the ownership of all the components specified in
 the template parameter list and arranges their pools so as to iterate all of
 them as fast as possible. The ownership of the types provided via `entt::get`
-doesn't pass to the group instead.<br/>
+doesn't pass to the group instead.
+
 Sorting owned components is no longer allowed once the group has been created.
+However, partial-owning groups can be sorted by means of the `sort` member
+function, if required.
 
 ### Non-owning groups
 
@@ -1197,9 +1237,13 @@ Filtering entities by components is also supported:
 auto group = registry.group<>(entt::get<position, velocity>, entt::exclude<renderable>);
 ```
 
-The group doesn't receive the ownership of any type of component in this case.
-This has a positive implication, that is, the fact that non-owning groups can be
-sorted by means of the `sort` member function, if required.
+The group doesn't receive the ownership of any type of component in this
+case. This type of groups is therefore the least performing in general, but also
+the only one that can be used in any situation to improve a performance where
+necessary.
+
+Non-owning groups can be sorted by means of the `sort` member function, if
+required.
 
 # Types: const, non-const and all in between
 
@@ -1315,7 +1359,7 @@ also references will continue to be valid.<br/>
 Consider the following example:
 
 ```cpp
-registry.view<position>([&](auto entity, auto &pos) {
+registry.view<position>([&](const auto entity, auto &pos) {
     registry.assign<position>(registry.create(), 0., 0.);
     pos.x = 0.; // warning: dangling pointer
 });
