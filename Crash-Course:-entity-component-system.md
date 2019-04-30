@@ -192,8 +192,8 @@ When an entity is destroyed, the registry can freely reuse it internally with a
 slightly different identifier. In particular, the version of an entity is
 increased each and every time it's discarded.<br/>
 In case entity identifiers are stored around, the registry offers all the
-functionalities required to test them and get out of the them all the
-information they carry:
+functionalities required to test them and to get out of them the information
+they carry:
 
 ```cpp
 // returns true if the entity is still valid, false otherwise
@@ -475,8 +475,8 @@ In fact, there are two functions that respond to slightly different needs:
   Or by accessing their entities:
 
   ```cpp
-  registry.sort<renderable>([&registry](const entt::entity lhs, const entt::entity rhs) {
-      return registry.entity(lhs) < registry.entity(rhs);
+  registry.sort<renderable>([](const entt::entity lhs, const entt::entity rhs) {
+      return entt::registry::entity(lhs) < entt::registry::entity(rhs);
   });
   ```
 
@@ -1500,6 +1500,24 @@ standard library. If it's not clear, this is a great thing.
 As an example, this kind of iterators can be used in combination with
 `std::for_each` and `std::execution::par` to parallelize the visit and therefore
 the update of the components returned by a view or a group, as long as the
-constraints previously discussed are respected.<br/>
+constraints previously discussed are respected:
+
+```cpp
+auto view = registry.view<position, const velocity>();
+
+std::for_each(std::execution::par_unseq, view.begin(), view.end(), [&view](auto entity) {
+    // ...
+});
+```
+
 This can increase the throughput considerably, even without resorting to who
 knows what artifacts that are difficult to maintain over time.
+
+Unfortunately, because of the limitations of the current revision of the
+standard, the parallel `std::for_each` accepts only forward iterators. This
+means that the iterators provided by the library cannot return proxy objects as
+references and **must** return actual reference types instead.<br/>
+This may change in the future and the iterators will almost certainly return
+both the entities and a list of references to their components sooner or later.
+Multi-pass guarantee won't break in any case and the performance should even
+benefit from it further.
