@@ -15,3 +15,9 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [Boxes and Circles](https://gist.github.com/alanjfs/a0a9ab4fb4cd808dfd89bc6f2ee3e1af)
 - [Pong](https://gist.github.com/alanjfs/1ec4fbf3dcc5cc509106a2ae9f8f242b)
 - [N-body](https://gist.github.com/alanjfs/86d33be269f6e721e847f26e4cb299c4)
+
+**Resources**
+
+- [SanderMertens/ecs-faq](https://github.com/SanderMertens/ecs-faq)
+- [jslee02/awesome-entity-component-system](https://github.com/jslee02/awesome-entity-component-system)
+- [dbartolini/data-oriented-design](https://github.com/dbartolini/data-oriented-design)
