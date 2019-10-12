@@ -2,7 +2,7 @@
 
 When you've got a component requiring more complex initalisation, it can be a good idea to attach an event handler to its creation.
 
-```
+```cpp
 struct Position {
   float x, y, z;
 };
