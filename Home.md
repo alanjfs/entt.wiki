@@ -64,7 +64,14 @@ void on_position_created(auto entity) {
 Iterating over components is both branchless and guaranteed to never hand you a `nullptr`. This is where `view` is more pleasant to work with than `get`, but in the few cases where you need `get`, how can you be sure the component you're asking for exists?
 
 ```cpp
-auto id = registry.get<Id>(entity);
-id.name = "Alan"  // Am I valid? Was `id` found?
-```
+auto id = registry.try_get<Id>(entity);
+if (id) {
+  id.name = "Alan";
+}
 
+// Equivalent to
+if (registry.has<Id>(entity)) {
+  auto id = registry.get<Id>(entity);
+  id.name = "Alan";
+}
+```
