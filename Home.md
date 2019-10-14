@@ -1,3 +1,7 @@
+This first page is a quick reference for when you're looking to jog your memory. See table of contents to the right for a more detailed look.
+
+<br>
+
 ### Members
 
 - **create**
