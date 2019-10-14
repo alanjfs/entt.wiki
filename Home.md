@@ -22,6 +22,28 @@ This first page is a quick reference for when you're looking to jog your memory.
 
 <br>
 
+### `create`
+
+Create a new entity.
+
+```cpp
+entt::entity entity = registry.create();
+```
+
+**Examples**
+
+```cpp
+// Create in bulk..
+std::vector<entt::entity> entities(10);
+registry.create(entities.begin(), entities.end());
+
+// ..with pre-assigned component
+std::vector<entt::entity> entities(10);
+registry.create<Position, Orientation>(entities.begin(), entities.end());
+```
+
+<br>
+
 ### `get`
 
 Components can be explicitly queried from an entity.
