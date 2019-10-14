@@ -13,7 +13,7 @@ This first page is a quick reference for when you're looking to jog your memory.
 - **query**
   - [ ] [`entt::view<>`](#view)
   - [x] [`entt::has<>`](#get)
-  - [ ] [`entt::get<>`](#get)
+  - [x] [`entt::get<>`](#get)
   - [ ] [`entt::try_get<>`](#has)
 - **events**
   - [x] [`entt::on_construct<>`](#view)
