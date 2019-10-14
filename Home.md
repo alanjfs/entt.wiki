@@ -5,20 +5,20 @@ This first page is a quick reference for when you're looking to jog your memory.
 ### Members
 
 - **create**
-  - [`entt::create<>`](#create)
-  - [`entt::assign<>`](#assign)
-  - [`entt::remove<>`](#remove)
-  - [`entt::replace<>`](#replace)
-  - [`entt::destroy<>`](#destroy)
+  - [x] [`entt::create<>`](#create)
+  - [ ] [`entt::assign<>`](#assign)
+  - [ ] [`entt::remove<>`](#remove)
+  - [ ] [`entt::replace<>`](#replace)
+  - [ ] [`entt::destroy<>`](#destroy)
 - **query**
-  - [`entt::view<>`](#view)
-  - [`entt::has<>`](#get)
-  - [`entt::get<>`](#get)
-  - [`entt::try_get<>`](#has)
+  - [ ] [`entt::view<>`](#view)
+  - [x] [`entt::has<>`](#get)
+  - [ ] [`entt::get<>`](#get)
+  - [ ] [`entt::try_get<>`](#has)
 - **events**
-  - [`entt::on_construct<>`](#view)
-  - [`entt::on_replace<>`](#view)
-  - [`entt::on_remove<>`](#view)
+  - [x] [`entt::on_construct<>`](#view)
+  - [ ] [`entt::on_replace<>`](#view)
+  - [ ] [`entt::on_remove<>`](#view)
 
 <br>
 
