@@ -16,9 +16,11 @@ This first page is a quick reference for when you're looking to jog your memory.
   - [x] [`entt::get<>`](#get)
   - [ ] [`entt::try_get<>`](#has)
 - **events**
-  - [x] [`entt::on_construct<>`](#view)
-  - [ ] [`entt::on_replace<>`](#view)
-  - [ ] [`entt::on_remove<>`](#view)
+  - [x] [`entt::on_construct<>`](#on_construct)
+  - [ ] [`entt::on_replace<>`](#on_replace)
+  - [ ] [`entt::on_remove<>`](#on_remove)
+  - [x] [`entt::observer()`](#observer)
+  - [x] [`entt::collector()`](#observer)
 
 <br>
 
@@ -147,3 +149,25 @@ void on_position_created_3(entt::entity ent) {}
 ```
 
 <br>
+
+### `observer`
+
+> `#include <entt/entity/observer.hpp>`
+
+Where `on_construct` executes a callback on the exact moment of a component being constructed, an `ent::observer` can defer a callback until explicitly called.
+
+```cpp
+entt::observer newPositions { registry, entt::collector.group<Position>() };
+
+auto entity = registry.create();
+registry.assign<Position>(entity);
+
+for (const auto e : newPositions) {
+  assert(e == entity);
+}
+```
+
+| Member          | Description
+|:----------------|:--------
+| `entt::collector` | A.k.a. "rule", when to consider an event related to a given `observer`. Name inherited from the [Entitas](https://github.com/sschmid/Entitas-CSharp/wiki/Introduction-to-Entitas#Collector) project
+| `entt::collector.group` | 
