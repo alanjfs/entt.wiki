@@ -21,3 +21,7 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [SanderMertens/ecs-faq](https://github.com/SanderMertens/ecs-faq)
 - [jslee02/awesome-entity-component-system](https://github.com/jslee02/awesome-entity-component-system)
 - [dbartolini/data-oriented-design](https://github.com/dbartolini/data-oriented-design)
+
+**Extras**
+
+- [[Service Locator]]
