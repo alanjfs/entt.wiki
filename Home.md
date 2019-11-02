@@ -26,11 +26,15 @@ This first page is a quick reference for when you're looking to jog your memory.
 
 ### `create`
 
+> `#include <entt/entity/registry.hpp>
+
 Create a new entity.
 
 ```cpp
 entt::entity entity = registry.create();
 ```
+
+- Entities are lightweight, akin to an identifier, as opposed to storing any actual data
 
 **Examples**
 
@@ -42,6 +46,34 @@ registry.create(entities.begin(), entities.end());
 // ..with pre-assigned component
 std::vector<entt::entity> entities(10);
 registry.create<Position, Orientation>(entities.begin(), entities.end());
+```
+
+<br>
+
+### `assign`
+
+> `#include <entt/entity/registry.hpp>
+
+Create a new component.
+
+```cpp
+registry.assign<Position>(entity);
+```
+
+- Components are initialised on assignment
+- Initialiser arguments are optional, but recommended
+- Only one component type may exist per entity
+- Calling `assign` with an already existing type throws an exception (in Debug)
+- Use `replace` to replace a component
+- Or `remove` followed by `replace` to re-trigger the `on_construct` handler
+- `replace` triggers the `on_replace` handler, *not* `on_construct` (despite also being constructed)
+
+**Examples**
+
+```cpp
+struct Position { float x, y, z; };
+entt::entity entity = registry.create();
+registry.assign<Position>(entity, 1.0f, 2.0f, 4.0f);
 ```
 
 <br>
