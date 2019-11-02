@@ -6,7 +6,7 @@ This first page is a quick reference for when you're looking to jog your memory.
 
 - **create**
   - [x] [`entt::create<>`](#create)
-  - [ ] [`entt::assign<>`](#assign)
+  - [x] [`entt::assign<>`](#assign)
   - [ ] [`entt::remove<>`](#remove)
   - [ ] [`entt::replace<>`](#replace)
   - [ ] [`entt::destroy<>`](#destroy)
