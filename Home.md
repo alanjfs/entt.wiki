@@ -26,7 +26,7 @@ This first page is a quick reference for when you're looking to jog your memory.
 
 ### `create`
 
-> `#include <entt/entity/registry.hpp>
+> `#include <entt/entity/registry.hpp>`
 
 Create a new entity.
 
@@ -52,7 +52,7 @@ registry.create<Position, Orientation>(entities.begin(), entities.end());
 
 ### `assign`
 
-> `#include <entt/entity/registry.hpp>
+> `#include <entt/entity/registry.hpp>`
 
 Create a new component.
 
