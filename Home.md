@@ -5,14 +5,14 @@ This first page is a quick reference for when you're looking to jog your memory.
 ### Members
 
 - **create**
-  - [x] [`entt::create<>`](#create)
+  - [x] [`entt::create`](#create)
+  - [ ] [`entt::destroy`](#destroy)
   - [x] [`entt::assign<>`](#assign)
   - [ ] [`entt::remove<>`](#remove)
   - [ ] [`entt::replace<>`](#replace)
-  - [ ] [`entt::destroy<>`](#destroy)
 - **query**
-  - [ ] [`entt::view<>`](#view)
-  - [x] [`entt::has<>`](#get)
+  - [x] [`entt::view<>`](#view)
+  - [x] [`entt::has<>`](#has)
   - [x] [`entt::get<>`](#get)
   - [ ] [`entt::try_get<>`](#has)
 - **events**
@@ -34,9 +34,20 @@ Create a new entity.
 entt::entity entity = registry.create();
 ```
 
-- Entities are lightweight, akin to an identifier, as opposed to storing any actual data
+- Entities are of type `std::uint32_t` per default, they don't store any data. Instead, they associate data; see [`assign`](#assign).
 
 **Examples**
+
+```cpp
+// Typical usage
+auto entity = registry.create();
+```
+
+```cpp
+// Serialise entities via static_cast
+auto entity = registry.create();
+auto serialised = static_cast<std::uint32_t>(entity);
+```
 
 ```cpp
 // Create in bulk..
@@ -72,8 +83,21 @@ registry.assign<Position>(entity);
 
 ```cpp
 struct Position { float x, y, z; };
-entt::entity entity = registry.create();
+auto entity = registry.create();
 registry.assign<Position>(entity, 1.0f, 2.0f, 4.0f);
+```
+
+The first argument is the entitiy with which to associate this new component, the remaining arguments are passed to the constructor of the component. It is the equivalent of:
+
+```cpp
+Position position { 1.0f, 2.0f, 4.0f };
+registy.assign<Position>(entity, position);
+```
+
+Passing no arguments default constructs the component.
+
+```cpp
+registry.assign<Position>(entity); // Default constructed
 ```
 
 <br>
@@ -86,15 +110,7 @@ Components can be explicitly queried from an entity.
 auto pos = registry.get<Position>(entity);
 ```
 
-**Example**
-
-```cpp
-auto entity = registry.create();
-registry.assign<Position>(entity);
-registry.view<Position>().each([](auto entity, auto& pos) {
-  // Iterating through all assigned Position components
-});
-```
+**Examples**
 
 ```cpp
 auto entity = registry.create();
@@ -102,12 +118,43 @@ registry.assign<Position>(entity);
 auto pos = registry.get<Position>(entity);
 ```
 
-You typically shouldn't `get` components, since you typically won't have an entity to work with. There are however exceptions, and [Event Handling](#event-handling) is one of them.
+You typically won't `get` components, instead you should use [`view`](#view) to iterate on components in bulk.
 
 ```cpp
 void on_position_created(auto entity) {
   auto ori = registry.get<Orientation>(entity);
 }
+```
+
+### `view`
+
+Iterate over a single or combination of components.
+
+```cpp
+registry.view<Position>().each([](auto entity, auto& pos) {
+  // ...
+});
+```
+
+This is the most common method with which to interact with entities and components.
+
+**Examples**
+
+```cpp
+// Iterate over all entities with one specific type of component assigned
+auto entity = registry.create();
+registry.assign<Position>(entity);
+registry.view<Position>().each([](auto entity, auto& pos) {
+  pos.x += 1.0f;
+});
+```
+
+```cpp
+// Iterate over all entites that have a combination of components
+registry.view<Name, Position, Color>().each([](auto entity, const auto& name, auto& pos, const auto& col) {
+  printf("Adding the red color to the x position of %s", name);
+  pos.x += col.r();
+});
 ```
 
 <br>
