@@ -24,6 +24,16 @@ This first page is a quick reference for when you're looking to jog your memory.
 
 <br>
 
+### Errors
+
+EnTT is mostly templates and lambdas, and neither of those make for very good error messages. Here's how to interpret the various garbage messages you may be presented with.
+
+- [ ] [`registry.ctx<X>()`]() for non-existent `X`
+- [ ] [`registry.get<X>(entity)`]() for unassigned `X`
+- [ ] [`registry.assign<X>(entity)`]() for already-assigned `X`
+
+<br>
+
 ### `create`
 
 > `#include <entt/entity/registry.hpp>`
