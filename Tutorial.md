@@ -1,12 +1,16 @@
 Let's ensure we grok how an ECS works by reimplementing the core mechanics of EnTT.
 
-- [Run this code](https://repl.it/@alanjfs/entt11)
+- Entities
+- Components
+- Systems
 
 <br>
 
 ### Goal
 
 Here's what we'll be able to do once finished with our implementation.
+
+- [Run this code](https://repl.it/@alanjfs/entt11)
 
 **main.cpp**
 
@@ -104,4 +108,14 @@ struct registry {
 };
 
 } // end entt11
+```
+
+<br>
+
+### No Templates
+
+Next we'll learn about what working with an ECS would look like if you didn't have templates, such as when working in C or some other language.
+
+```cpp
+...
 ```
