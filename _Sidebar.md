@@ -20,6 +20,7 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 
 **OOP**
 
+- [[RAII]]
 - [[Polymorphism]]
 - [[Shared Components]]
 
