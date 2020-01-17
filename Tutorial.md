@@ -1,4 +1,4 @@
-Let's ensure we grok how an ECS works by reimplementing the core mechanics of EnTT ourselves in a C++11-friendly setting.
+Let's ensure we grok how an ECS works by reimplementing the core mechanics of EnTT.
 
 - [Run this code](https://repl.it/@alanjfs/entt11)
 
