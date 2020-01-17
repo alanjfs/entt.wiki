@@ -1,0 +1,1 @@
+About how to use an empty struct as a type during iteration.
