@@ -1,0 +1,1 @@
+About on_construct and on_destroy event handlers, and how they can mimic a constructor/destructor mechanic.
