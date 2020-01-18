@@ -2,6 +2,37 @@ This page is for unintuitive behavior of EnTT worth looking out for, and avoidin
 
 <br>
 
+### Unitialised Entity
+
+Try and initialise your entities with `entt::null`.
+
+- [See issue](https://github.com/skypjack/entt/issues/375)
+
+```cpp
+struct MyComponent {
+  entt::entity entity { entt::null };
+};
+```
+
+..otherwise you may run into this.
+
+```cpp
+// Somewhere in your project
+auto some_entity = registry.create();
+
+// Elsewhere in your project
+struct SomeData {
+  entt::entity entity;
+};
+
+SomeData data;
+registry.valid(data.entity);  // Yes
+```
+
+Because an unitialised entity carries an integer value of `0`, which is also assigned to the first entity you `registry.create()`, which confuses the registry (and user).
+
+<br>
+
 ### Sorting with `on_construct`
 
 I can be tempting to maintain a sorted pool by sorting whenever a new component is introduced.
