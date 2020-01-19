@@ -19,11 +19,12 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [Pong](https://gist.github.com/alanjfs/1ec4fbf3dcc5cc509106a2ae9f8f242b)
 - [N-body](https://gist.github.com/alanjfs/86d33be269f6e721e847f26e4cb299c4)
 
-**OOP**
+**Blog**
 
 - [[RAII]]
 - [[Polymorphism]]
 - [[Shared Components]]
+- [[Intent System]]
 
 **Resources**
 
