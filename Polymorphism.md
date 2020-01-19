@@ -140,9 +140,7 @@ That's it.
 
 The above was a direct port of both the example, but also mindset of an object oriented approach. Without it, there are a few things I would do differently.
 
-Firstly, the `Shape` contain all data relevant to subclasses. That's the [Liskov Substitution Principle](https://en.wikipedia.org/wiki/Liskov_substitution_principle), the `L` in [`SOLID`](https://en.wikipedia.org/wiki/SOLID), the 5 design principles of object oriented programming.
-
-The problem however is how to tackle shapes that require additional data.
+Firstly, the `Shape` contain data relevant to any and all subclasses. The problem with that approach is how to tackle shapes that require additional data.
 
 ```cpp
 struct Cube {};
@@ -164,7 +162,7 @@ struct Capsule {};
 struct Line {};
 ```
 
-And what now? A `Capsule` needs a `length`, and a `Line` needs two positions. And have you noticed how we've been using `width` and `height` to represent a `Circle`? I can't remember seeing a circle where width and height differed.
+And what now? A `Capsule` needs a `length`, and a `Line` needs two positions. And have you noticed how we've been using `width` and `height` to represent a `Circle`? I can't remember seeing a circle where width and height differed. This is how [God-objects](https://en.wikipedia.org/wiki/God_object) are born.
 
 Let's have a look at how to approach this from a data-oriented perspective.
 
