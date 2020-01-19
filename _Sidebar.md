@@ -25,6 +25,7 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [[Polymorphism]]
 - [[Shared Components]]
 - [[Intent System]]
+- [[Input Handling]]
 
 **Resources**
 
