@@ -35,7 +35,7 @@ Because an unitialised entity carries an integer value of `0`, which is also ass
 
 ### Sorting with `on_construct`
 
-I can be tempting to maintain a sorted pool by sorting whenever a new component is introduced.
+It can be tempting to maintain a sorted pool by sorting whenever a new component is introduced.
 
 ```cpp
 struct Position2i {
