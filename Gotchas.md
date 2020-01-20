@@ -52,7 +52,7 @@ void sort_position2i() {
 registry.on_construct<Position2i>().connect<&sort_position2i>();
 ```
 
-And although this will work, it can have some subtle reprecussions.
+And although this will work, it can have some subtle repercussions.
 
 ```cpp
 registry.view<Position2i>().each([](const auto& position) {
