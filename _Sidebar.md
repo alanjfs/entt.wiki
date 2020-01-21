@@ -10,6 +10,7 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [[Component]]
 - [[System]]
 - [[Patterns]]
+- [[Performance]]
 
 **Examples**
 
