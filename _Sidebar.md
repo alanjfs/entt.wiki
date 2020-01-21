@@ -27,7 +27,7 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [[Intent System]]
 - [[Input Handling]]
 - [[Undo]]
-- [[Stack and Ordering]]
+- [[Operator Stack]]
 
 **Resources**
 
