@@ -31,3 +31,5 @@ Furthermore, systems are rarely aware of each other, and can technically be togg
 ### Intent System
 
 Wip, [ping me](https://gitter.im/skypjack/entt) if you want it right now.
+
+- [ ] Cover handling intents with more than one system, using an `.accepted` boolean to determine whether a system should be the last to handle it, or whether it should permit subsequent systems from responding too.
