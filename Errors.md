@@ -3,6 +3,7 @@ EnTT is mostly templates and lambdas, and neither of those make for very good er
 **Errors**
 
 - [x] [C2440](#c2440)
+- [x] [`!has(entt)`](#-has-entt-)
 
 <br>
 
@@ -42,3 +43,9 @@ registry.assign<A>(entity, "Hello", 5.0f);  // Notice the reversed arguments
 **Cause**
 
 Likely caused by `view<A, B, C>` not lining up e.g. `each(A&, B&)`, notice the missing `C&`.
+
+<br>
+
+### `!has(entt)`
+
+You tried `registry.assign<A>(entity)` but `entity` already had `A` assigned. That's undefined behavior. Try either making sure it isn't already assigned, or use `registry.assign_or_replace<A>(entity)` if A pre-existing component is ok.
