@@ -3,7 +3,7 @@ EnTT is mostly templates and lambdas, and neither of those make for very good er
 **Errors**
 
 - [x] [C2440](#c2440)
-- [x] [`!has(entt)`](#!hasentt)
+- [x] [`!has(entt)`](#hasentt)
 
 <br>
 
