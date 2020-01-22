@@ -4,8 +4,8 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 
 - [[Home]]
 - [[Quickstart]]
-- [[Errors]]
 - [[Tutorial]]
+- [[Errors]]
 - [[Gotchas]]
 - [[Entity]]
 - [[Component]]
