@@ -39,6 +39,18 @@ EnTT is mostly templates and lambdas, and neither of those make for very good er
 - [ ] [`registry.get<X>(entity)`]() for unassigned `X`
 - [ ] [`registry.assign<X>(entity)`]() for already-assigned `X`
 
+### C2440
+
+**Output**
+
+```bash
+error C2440: '<function-style-cast>': cannot convert from 'initializer list' to 'Type'
+```
+
+**Cause**
+
+Likely caused by `view<A, B, C>` not lining up e.g. `each(A&, B&)`, notice the missing `C&`.
+
 <br>
 
 ### `create`
