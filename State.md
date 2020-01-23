@@ -15,3 +15,5 @@ class MySystem {
 ```
 
 And why registries make for good singletons.
+
+Also touch on how and why state belongs in components rather than classes.
