@@ -32,6 +32,7 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [ ] [[Operator Stack]]
 - [ ] [[State]]
 - [ ] [[Resources]]
+- [ ] [[Interpolation]]
 
 **Resources**
 
