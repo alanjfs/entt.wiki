@@ -16,4 +16,4 @@ class MySystem {
 
 And why registries make for good singletons.
 
-Also touch on how and why state belongs in components rather than classes.
+Also touch on the advantages of keeping state in components rather than instances of classes.
