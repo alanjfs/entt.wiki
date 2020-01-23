@@ -30,7 +30,7 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 - [ ] [[Input Handling]]
 - [ ] [[Undo]]
 - [ ] [[Operator Stack]]
-- [ ] [[Namespace vs. Classes]]
+- [ ] [[State]]
 - [ ] [[Resources]]
 
 **Resources**
