@@ -23,14 +23,15 @@ EnTT - Fast and Reliable ECS (Entity Component System)
 
 **Blog**
 
-- [[RAII]]
-- [[Polymorphism]]
-- [[Shared Components]]
-- [[Intent System]]
-- [[Input Handling]]
-- [[Undo]]
-- [[Operator Stack]]
-- [[Namespace vs. Classes]]
+- [ ] [[RAII]]
+- [x] [[Polymorphism]]
+- [ ] [[Shared Components]]
+- [ ] [[Intent System]]
+- [ ] [[Input Handling]]
+- [ ] [[Undo]]
+- [ ] [[Operator Stack]]
+- [ ] [[Namespace vs. Classes]]
+- [ ] [[Resources]]
 
 **Resources**
 
